@@ -161,7 +161,9 @@ def suffix_for(token: str, case: str, tail: str | None = None) -> str:
     """Return only the suffix (without hyphen) for ``token`` in the given grammatical case.
 
     case: 'acc' (təsirlik), 'gen' (yiyəlik), 'dat' (yönlük), 'loc' (yerlik), 'abl' (çıxışlıq),
-          'poss' (3rd-person possessive), 'ins' (birgəlik, -la/-lə), 'ord' (ordinal, numbers only).
+          'poss' (3rd-person possessive), 'ins' (birgəlik, -la/-lə), 'ord' (ordinal, numbers only),
+          'poss_acc' / 'poss_dat' / 'poss_loc' / 'poss_abl' / 'poss_gen': possessive + case, written
+          in the customary short form after digits, e.g. "ləğvlərin 20%-ni" (= iyirmi faizini).
     ``tail`` overrides the pronounced last word when the default guess is wrong.
     """
     word = (tail or pronounced_tail(token)).lower()
@@ -185,6 +187,14 @@ def suffix_for(token: str, case: str, tail: str | None = None) -> str:
         return ("y" if vowel_end else "") + "l" + h2
     if case == "ord":
         return "c" + h4
+    if case.startswith("poss_"):
+        # the possessive vowel (h4) becomes the stem's last vowel; the case follows a pronominal n
+        pv = h4
+        ph2 = "a" if pv in _BACK else "ə"
+        rest = {"acc": "n" + _H4[pv], "gen": "n" + _H4[pv] + "n", "dat": "n" + ph2,
+                "loc": "nd" + ph2, "abl": "nd" + ph2 + "n"}
+        if case[5:] in rest:
+            return rest[case[5:]]
     raise ValueError(f"unknown case: {case}")
 
 

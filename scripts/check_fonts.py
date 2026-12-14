@@ -35,6 +35,7 @@ def check_fonts() -> dict:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Azerbaijani letters on a cp1252 console
     res = check_fonts()
     for fname, info in res["fonts"].items():
         status = "MISSING FILE" if not info["found"] else ("OK" if not info["missing"] else f"missing {info['missing']}")

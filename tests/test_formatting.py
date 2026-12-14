@@ -61,6 +61,9 @@ def test_year_range():
     ("119 390", "acc", "119 390-ı"),  # doxsan -> ı
     ("0,87", "dat", "0,87-yə"),      # səksən yeddi -> yə
     ("F1", "acc", "F1-i"),           # ef bir -> i
+    ("20%", "poss_acc", "20%-ni"),   # ləğvlərin iyirmi faizini
+    ("54%", "poss_dat", "54%-nə"),   # faizinə
+    ("2016", "poss_loc", "2016-nda"),  # altısında -> ...nda
 ])
 def test_suffix_vowel_harmony(token, case, expected):
     assert suffix(token, case) == expected

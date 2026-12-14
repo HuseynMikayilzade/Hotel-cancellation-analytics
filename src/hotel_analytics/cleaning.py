@@ -176,7 +176,9 @@ def review_duplicates(df: pd.DataFrame) -> StepResult:
         duplicate_share=float(dup_mask.mean()),
         cancel_rate_duplicated_rows=float(df.loc[any_dup, config.TARGET].mean()),
         cancel_rate_unique_rows=float(df.loc[~any_dup, config.TARGET].mean()),
-        nonrefund_share_duplicated=float(any_dup[nonrefund].mean()) if nonrefund.any() else None)
+        nonrefund_share_duplicated=float(any_dup[nonrefund].mean()) if nonrefund.any() else None,
+        group_or_agency_share_of_duplicated=float(
+            df.loc[any_dup, "market_segment"].isin(["Groups", "Offline TA/TO"]).mean()) if any_dup.any() else None)
 
 
 # --------------------------------------------------------------------------- types, features, leakage
