@@ -1,0 +1,211 @@
+{
+  "rows_before": 119390,
+  "columns_before": 32,
+  "missing_before": [
+    {
+      "column": "company",
+      "missing": 112593,
+      "missing_pct": 0.943068933746545
+    },
+    {
+      "column": "agent",
+      "missing": 16340,
+      "missing_pct": 0.13686238378423654
+    },
+    {
+      "column": "country",
+      "missing": 488,
+      "missing_pct": 0.004087444509590418
+    },
+    {
+      "column": "children",
+      "missing": 4,
+      "missing_pct": 3.350364352123293e-05
+    }
+  ],
+  "steps": [
+    {
+      "step": "company -> has_company",
+      "action": "flag + drop ID",
+      "reason": "Missing means 'no company booked it'; a fake ID would invent information.",
+      "rows_before": 119390,
+      "rows_after": 119390,
+      "rows_removed": 0,
+      "cells_affected": 112593,
+      "details": {
+        "share_with_company": 0.056931066253455065
+      }
+    },
+    {
+      "step": "agent -> has_agent + agent_id",
+      "action": "flag + category 'none'",
+      "reason": "Missing means 'no travel agent'. The ID has 300+ values, so the model keeps only the top 10 (fitted on train) and groups the rest.",
+      "rows_before": 119390,
+      "rows_after": 119390,
+      "rows_removed": 0,
+      "cells_affected": 16340,
+      "details": {
+        "n_agent_ids": 333
+      }
+    },
+    {
+      "step": "country: fill 'Unknown'",
+      "action": "impute category",
+      "reason": "Few hundred rows; an explicit category keeps them without guessing a nationality.",
+      "rows_before": 119390,
+      "rows_after": 119390,
+      "rows_removed": 0,
+      "cells_affected": 488
+    },
+    {
+      "step": "children: fill 0",
+      "action": "impute 0",
+      "reason": "Only 4 rows; 0 is the mode (over 90% of bookings have no children).",
+      "rows_before": 119390,
+      "rows_after": 119390,
+      "rows_removed": 0,
+      "cells_affected": 4
+    },
+    {
+      "step": "meal: Undefined -> SC",
+      "action": "recode",
+      "reason": "Per the dataset documentation 'Undefined' and 'SC' both mean no meal package.",
+      "rows_before": 119390,
+      "rows_after": 119390,
+      "rows_removed": 0,
+      "cells_affected": 1169
+    },
+    {
+      "step": "market_segment / distribution_channel: drop 'Undefined'",
+      "action": "drop rows",
+      "reason": "A handful of rows with an unknown sales channel; no meaningful category to map to.",
+      "rows_before": 119390,
+      "rows_after": 119385,
+      "rows_removed": 5,
+      "cells_affected": 0
+    },
+    {
+      "step": "drop bookings with 0 guests",
+      "action": "drop rows",
+      "reason": "A booking with 0 adults, 0 children and 0 babies cannot be a real stay.",
+      "rows_before": 119385,
+      "rows_after": 119205,
+      "rows_removed": 180,
+      "cells_affected": 0
+    },
+    {
+      "step": "drop negative ADR",
+      "action": "drop rows",
+      "reason": "A room price cannot be negative.",
+      "rows_before": 119205,
+      "rows_after": 119204,
+      "rows_removed": 1,
+      "cells_affected": 0
+    },
+    {
+      "step": "drop ADR > 1000",
+      "action": "drop rows",
+      "reason": "A single absurd value (about 10x the next highest), a data-entry error.",
+      "rows_before": 119204,
+      "rows_after": 119203,
+      "rows_removed": 1,
+      "cells_affected": 0,
+      "details": {
+        "threshold": 1000.0,
+        "removed_values": [
+          5400.0
+        ],
+        "next_highest": 510.0
+      }
+    },
+    {
+      "step": "drop children or babies > 8",
+      "action": "drop rows",
+      "reason": "9-10 children or babies with 1-2 adults in one room is a data-entry error.",
+      "rows_before": 119203,
+      "rows_after": 119200,
+      "rows_removed": 3,
+      "cells_affected": 0,
+      "details": {
+        "limit": 8
+      }
+    },
+    {
+      "step": "0-night bookings: keep",
+      "action": "keep",
+      "reason": "Day-use or complimentary bookings (ADR is 0 for all of them). They are real bookings, and their revenue is 0, so they do not distort the revenue figures.",
+      "rows_before": 119200,
+      "rows_after": 119200,
+      "rows_removed": 0,
+      "cells_affected": 0,
+      "details": {
+        "n_rows": 645,
+        "max_adr": 0.0,
+        "cancel_rate": 0.03565891472868217
+      }
+    },
+    {
+      "step": "duplicate rows: keep",
+      "action": "keep",
+      "reason": "No booking ID exists, so identical rows are most likely separate rooms booked together (group blocks). Dropping them would understate cancellations and revenue.",
+      "rows_before": 119200,
+      "rows_after": 119200,
+      "rows_removed": 0,
+      "cells_affected": 0,
+      "details": {
+        "n_duplicates": 31984,
+        "duplicate_share": 0.2683221476510067,
+        "cancel_rate_duplicated_rows": 0.5837796099334944,
+        "cancel_rate_unique_rows": 0.26255803068827244,
+        "nonrefund_share_duplicated": 0.981489099136158,
+        "group_or_agency_share_of_duplicated": 0.7203028868906768
+      }
+    },
+    {
+      "step": "derived columns",
+      "action": "add",
+      "reason": "arrival_date from year/month/day; total_nights, total_guests, room_type_changed, booking_revenue = ADR x nights.",
+      "rows_before": 119200,
+      "rows_after": 119200,
+      "rows_removed": 0,
+      "cells_affected": 0,
+      "details": {
+        "new_columns": [
+          "arrival_month_num",
+          "arrival_date",
+          "total_nights",
+          "total_guests",
+          "room_type_changed",
+          "booking_revenue",
+          "lead_time_bucket"
+        ]
+      }
+    },
+    {
+      "step": "drop leakage columns",
+      "action": "drop columns",
+      "reason": "reservation_status ('Canceled' / 'Check-Out') is the target itself and reservation_status_date is the date of that outcome. Kept they would give the model the answer.",
+      "rows_before": 119200,
+      "rows_after": 119200,
+      "rows_removed": 0,
+      "cells_affected": 0,
+      "details": {
+        "dropped": [
+          "reservation_status",
+          "reservation_status_date"
+        ],
+        "excluded_from_model": [
+          "assigned_room_type",
+          "room_type_changed",
+          "booking_changes",
+          "required_car_parking_spaces"
+        ]
+      }
+    }
+  ],
+  "rows_after": 119200,
+  "columns_after": 38,
+  "rows_removed": 190,
+  "rows_removed_pct": 0.0015914230672585644,
+  "missing_after": []
+}
